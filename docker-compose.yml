@@ -1,0 +1,30 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ev_platform
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/ev_platform
+      PORT: 4000
+      FRONTEND_URL: http://localhost:3000
+      PESAPAL_API_URL: https://cybqa.pesapal.com/pesapalv3
+      PESAPAL_CONSUMER_KEY: ${PESAPAL_CONSUMER_KEY}
+      PESAPAL_CONSUMER_SECRET: ${PESAPAL_CONSUMER_SECRET}
+      PESAPAL_IPN_URL: ${PESAPAL_IPN_URL}
+    ports:
+      - "4000:4000"
+    depends_on:
+      - postgres
+
+volumes:
+  pg_data:

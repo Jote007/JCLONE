@@ -3,24 +3,43 @@ import prisma from '../lib/prisma';
 
 const router = Router();
 
+function getString(val: string | string[] | undefined): string | undefined {
+  if (Array.isArray(val)) return val[0];
+  return val;
+}
+
+function getNumber(val: string | string[] | undefined): number | undefined {
+  const s = getString(val);
+  return s !== undefined ? Number(s) : undefined;
+}
+
 router.get('/', async (req: Request, res: Response) => {
   try {
-    const { brand, minRange, maxRange, year, minYear, maxYear } = req.query;
-    const where: Record<string, unknown> = { available: true };
-    if (brand) where['brand'] = { name: { contains: brand as string, mode: 'insensitive' } };
-    if (minRange || maxRange) {
-      where['rangeKm'] = {} as Record<string, number>;
-      if (minRange) (where['rangeKm'] as Record<string, number>).gte = Number(minRange);
-      if (maxRange) (where['rangeKm'] as Record<string, number>).lte = Number(maxRange);
+    const brand = getString(req.query.brand as string | string[] | undefined);
+    const minRange = getNumber(req.query.minRange as string | string[] | undefined);
+    const maxRange = getNumber(req.query.maxRange as string | string[] | undefined);
+    const year = getNumber(req.query.year as string | string[] | undefined);
+    const minYear = getNumber(req.query.minYear as string | string[] | undefined);
+    const maxYear = getNumber(req.query.maxYear as string | string[] | undefined);
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const where: any = { available: true };
+    if (brand) where.brand = { name: { contains: brand, mode: 'insensitive' } };
+    if (minRange !== undefined || maxRange !== undefined) {
+      where.rangeKm = {};
+      if (minRange !== undefined) where.rangeKm.gte = minRange;
+      if (maxRange !== undefined) where.rangeKm.lte = maxRange;
     }
-    if (year) {
-      where['year'] = Number(year);
-    } else if (minYear || maxYear) {
-      where['year'] = {} as Record<string, number>;
-      if (minYear) (where['year'] as Record<string, number>).gte = Number(minYear);
-      if (maxYear) (where['year'] as Record<string, number>).lte = Number(maxYear);
+    if (year !== undefined) {
+      where.year = year;
+    } else if (minYear !== undefined || maxYear !== undefined) {
+      where.year = {};
+      if (minYear !== undefined) where.year.gte = minYear;
+      if (maxYear !== undefined) where.year.lte = maxYear;
     }
-    const vehicles = await prisma.vehicle.findMany({ where: where as Parameters<typeof prisma.vehicle.findMany>[0]['where'], include: { brand: true }, orderBy: { createdAt: 'desc' } });
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const vehicles = await (prisma.vehicle.findMany as any)({ where, include: { brand: true }, orderBy: { createdAt: 'desc' } });
     res.json(vehicles);
   } catch (_err) {
     res.status(500).json({ error: 'Failed to fetch vehicles' });
@@ -33,16 +52,20 @@ router.get('/brands', async (_req: Request, res: Response) => {
 });
 
 router.get('/filters/meta', async (_req: Request, res: Response) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [years, ranges] = await Promise.all([
-    prisma.vehicle.findMany({ select: { year: true }, distinct: ['year'], orderBy: { year: 'desc' } }),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (prisma.vehicle.findMany as any)({ select: { year: true }, distinct: ['year'], orderBy: { year: 'desc' } }) as Promise<Array<{ year: number }>>,
     prisma.vehicle.aggregate({ _min: { rangeKm: true }, _max: { rangeKm: true } }),
   ]);
-  res.json({ years: years.map((v) => v.year), rangeMin: ranges._min.rangeKm, rangeMax: ranges._max.rangeKm });
+  res.json({ years: (years as Array<{ year: number }>).map((v) => v.year), rangeMin: ranges._min.rangeKm, rangeMax: ranges._max.rangeKm });
 });
 
 router.get('/:id', async (req: Request, res: Response) => {
   try {
-    const vehicle = await prisma.vehicle.findUnique({ where: { id: req.params.id }, include: { brand: true } });
+    const vehicleId = req.params.id;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const vehicle = await (prisma.vehicle.findUnique as any)({ where: { id: vehicleId }, include: { brand: true } });
     if (!vehicle) {
       res.status(404).json({ error: 'Vehicle not found' });
       return;
