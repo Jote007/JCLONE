@@ -41,6 +41,12 @@ export default function RootLayout({
                   Browse
                 </Link>
                 <Link
+                  href="/calculator"
+                  className="text-gray-300 hover:text-green-400 font-medium transition-colors text-sm sm:text-base"
+                >
+                  Landed Cost
+                </Link>
+                <Link
                   href="/about"
                   className="text-gray-300 hover:text-green-400 font-medium transition-colors text-sm sm:text-base"
                 >
@@ -83,6 +89,14 @@ export default function RootLayout({
                       className="hover:text-green-400 transition-colors"
                     >
                       Browse Vehicles
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/calculator"
+                      className="hover:text-green-400 transition-colors"
+                    >
+                      Landed Cost Calculator
                     </Link>
                   </li>
                   <li>

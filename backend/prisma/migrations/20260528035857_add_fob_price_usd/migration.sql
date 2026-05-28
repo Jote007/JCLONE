@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Vehicle" ADD COLUMN     "fobPriceUsd" DOUBLE PRECISION NOT NULL DEFAULT 0;

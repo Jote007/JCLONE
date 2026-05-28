@@ -26,6 +26,7 @@ async function main() {
       rangeKm: 480,
       priceKes: 6_800_000,
       downPaymentKes: 680_000,
+      fobPriceUsd: 24_000,
       batteryKwh: 60.5,
       topSpeedKmh: 160,
       chargingTimeH: 7.5,
@@ -40,6 +41,7 @@ async function main() {
       rangeKm: 570,
       priceKes: 8_200_000,
       downPaymentKes: 820_000,
+      fobPriceUsd: 30_000,
       batteryKwh: 82.5,
       topSpeedKmh: 180,
       chargingTimeH: 5.5,
@@ -54,6 +56,7 @@ async function main() {
       rangeKm: 385,
       priceKes: 4_500_000,
       downPaymentKes: 450_000,
+      fobPriceUsd: 20_000,
       batteryKwh: 40,
       topSpeedKmh: 150,
       chargingTimeH: 8,
@@ -68,6 +71,7 @@ async function main() {
       rangeKm: 602,
       priceKes: 12_500_000,
       downPaymentKes: 1_250_000,
+      fobPriceUsd: 40_000,
       batteryKwh: 75,
       topSpeedKmh: 225,
       chargingTimeH: 4,
@@ -82,6 +86,7 @@ async function main() {
       rangeKm: 520,
       priceKes: 9_800_000,
       downPaymentKes: 980_000,
+      fobPriceUsd: 43_000,
       batteryKwh: 77,
       topSpeedKmh: 160,
       chargingTimeH: 6,
@@ -96,6 +101,7 @@ async function main() {
       rangeKm: 507,
       priceKes: 11_200_000,
       downPaymentKes: 1_120_000,
+      fobPriceUsd: 46_000,
       batteryKwh: 72.6,
       topSpeedKmh: 185,
       chargingTimeH: 4.5,
@@ -108,7 +114,7 @@ async function main() {
   for (const v of vehicles) {
     await prisma.vehicle.upsert({
       where: { id: v.model.replace(/ /g, '-').toLowerCase() },
-      update: {},
+      update: { fobPriceUsd: v.fobPriceUsd },
       create: { id: v.model.replace(/ /g, '-').toLowerCase(), ...v },
     });
   }

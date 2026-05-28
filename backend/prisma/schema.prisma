@@ -27,6 +27,7 @@ model Vehicle {
   batteryKwh      Float
   topSpeedKmh     Int
   chargingTimeH   Float
+  fobPriceUsd     Float    @default(0)
   color           String?
   imageUrls       String[]
   description     String?

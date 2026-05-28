@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { fetchVehicle, initiatePayment, type Vehicle } from "@/lib/api";
 import { formatKes } from "@/lib/format";
+import LandedCostCalculator from "@/components/LandedCostCalculator";
 
 export default function VehicleDetailPage({
   params,
@@ -18,6 +19,7 @@ export default function VehicleDetailPage({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const [showCalc, setShowCalc] = useState(false);
 
   useEffect(() => {
     const load = async () => {
@@ -163,7 +165,7 @@ export default function VehicleDetailPage({
 
           {/* Pricing */}
           <div className="bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200 rounded-2xl p-6 mb-6">
-            <div className="flex items-end justify-between">
+            <div className="flex items-end justify-between mb-4">
               <div>
                 <p className="text-sm text-gray-500 mb-1">Vehicle Price</p>
                 <p className="text-3xl font-extrabold text-gray-900">
@@ -171,15 +173,27 @@ export default function VehicleDetailPage({
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-sm text-gray-500 mb-1">
-                  Down Payment (10%)
+                <p className="text-sm text-gray-500 mb-1">FOB Price</p>
+                <p className="text-xl font-bold text-gray-700">
+                  ${vehicle.fobPriceUsd.toLocaleString()}
                 </p>
+              </div>
+            </div>
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <p className="text-sm text-gray-500 mb-1">Down Payment (10%)</p>
                 <p className="text-2xl font-bold text-green-700">
                   {formatKes(vehicle.downPaymentKes)}
                 </p>
               </div>
+              <button
+                onClick={() => setShowCalc(true)}
+                className="flex items-center gap-2 text-sm font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-4 py-2 rounded-xl transition-colors"
+              >
+                🧮 Calculate Landed Cost
+              </button>
             </div>
-            <div className="mt-4 pt-4 border-t border-green-200">
+            <div className="pt-4 border-t border-green-200">
               <p className="text-sm text-gray-500 flex items-center gap-2">
                 <span className="text-green-600">🔒</span>
                 Secure escrow payment via Pesapal — M-Pesa, Visa, or Bank
@@ -223,6 +237,15 @@ export default function VehicleDetailPage({
           </div>
         </div>
       </div>
+
+      {/* Landed Cost Calculator Modal */}
+      {showCalc && (
+        <LandedCostCalculator
+          fobUsd={vehicle.fobPriceUsd}
+          vehicleName={`${vehicle.brand.name} ${vehicle.model} (${vehicle.year})`}
+          onClose={() => setShowCalc(false)}
+        />
+      )}
 
       {/* Reservation Modal */}
       {showModal && (

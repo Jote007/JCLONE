@@ -16,6 +16,7 @@ export interface Vehicle {
   rangeKm: number;
   priceKes: number;
   downPaymentKes: number;
+  fobPriceUsd: number;
   batteryKwh: number;
   topSpeedKmh: number;
   chargingTimeH: number;
