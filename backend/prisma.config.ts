@@ -1,0 +1,13 @@
+// Prisma v7 config — datasource URL is defined here, not in schema.prisma
+import "dotenv/config";
+import { defineConfig } from "prisma/config";
+
+export default defineConfig({
+  schema: "prisma/schema.prisma",
+  migrations: {
+    path: "prisma/migrations",
+  },
+  datasource: {
+    url: process.env["DATABASE_URL"] ?? "postgresql://postgres:password@localhost:5432/ev_platform",
+  },
+});
